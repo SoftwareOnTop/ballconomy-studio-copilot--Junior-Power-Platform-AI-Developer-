@@ -1,0 +1,144 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "YouTube Data (Ballconomy)",
+    "description": "Read-only custom connector for YouTube Data API v3: channels, uploads playlist items and video statistics. API key is stored in the connection, not in flows.",
+    "version": "1.0"
+  },
+  "host": "www.googleapis.com",
+  "basePath": "/youtube/v3",
+  "schemes": ["https"],
+  "consumes": [],
+  "produces": ["application/json"],
+  "securityDefinitions": {
+    "api_key": { "type": "apiKey", "in": "query", "name": "key" }
+  },
+  "security": [ { "api_key": [] } ],
+  "paths": {
+    "/channels": {
+      "get": {
+        "operationId": "ListChannels",
+        "summary": "Get channel statistics",
+        "description": "Returns statistics and uploads playlist for channels. Cost: 1 quota unit.",
+        "parameters": [
+          { "name": "part", "in": "query", "required": true, "type": "string", "default": "snippet,statistics,contentDetails", "x-ms-visibility": "internal" },
+          { "name": "id", "in": "query", "required": false, "type": "string", "x-ms-summary": "Channel ID(s)", "description": "Comma-separated channel IDs (max 50)" },
+          { "name": "forHandle", "in": "query", "required": false, "type": "string", "x-ms-summary": "Handle", "description": "Channel handle, e.g. @Ballionaires" }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": { "type": "string", "x-ms-summary": "Channel ID" },
+                      "snippet": { "type": "object", "properties": {
+                        "title": { "type": "string", "x-ms-summary": "Channel title" },
+                        "customUrl": { "type": "string", "x-ms-summary": "Handle" }
+                      } },
+                      "statistics": { "type": "object", "properties": {
+                        "viewCount": { "type": "string", "x-ms-summary": "Channel views" },
+                        "subscriberCount": { "type": "string", "x-ms-summary": "Subscribers" },
+                        "videoCount": { "type": "string", "x-ms-summary": "Video count" }
+                      } },
+                      "contentDetails": { "type": "object", "properties": {
+                        "relatedPlaylists": { "type": "object", "properties": {
+                          "uploads": { "type": "string", "x-ms-summary": "Uploads playlist ID" }
+                        } }
+                      } }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/playlistItems": {
+      "get": {
+        "operationId": "ListPlaylistItems",
+        "summary": "List latest uploads",
+        "description": "Returns the newest items of a playlist (use the channel's uploads playlist). Cost: 1 quota unit.",
+        "parameters": [
+          { "name": "part", "in": "query", "required": true, "type": "string", "default": "contentDetails", "x-ms-visibility": "internal" },
+          { "name": "playlistId", "in": "query", "required": true, "type": "string", "x-ms-summary": "Playlist ID" },
+          { "name": "maxResults", "in": "query", "required": false, "type": "integer", "default": 15, "x-ms-summary": "Max results (1-50)" }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "contentDetails": { "type": "object", "properties": {
+                        "videoId": { "type": "string", "x-ms-summary": "Video ID" },
+                        "videoPublishedAt": { "type": "string", "format": "date-time", "x-ms-summary": "Published at" }
+                      } }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/videos": {
+      "get": {
+        "operationId": "ListVideos",
+        "summary": "Get video details and statistics",
+        "description": "Returns title, duration, live details and statistics for up to 50 videos. Cost: 1 quota unit.",
+        "parameters": [
+          { "name": "part", "in": "query", "required": true, "type": "string", "default": "snippet,contentDetails,statistics,liveStreamingDetails", "x-ms-visibility": "internal" },
+          { "name": "id", "in": "query", "required": true, "type": "string", "x-ms-summary": "Video ID(s)", "description": "Comma-separated video IDs (max 50)" }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": { "type": "string", "x-ms-summary": "Video ID" },
+                      "snippet": { "type": "object", "properties": {
+                        "title": { "type": "string", "x-ms-summary": "Video title" },
+                        "channelId": { "type": "string", "x-ms-summary": "Channel ID" },
+                        "publishedAt": { "type": "string", "format": "date-time", "x-ms-summary": "Published at" }
+                      } },
+                      "contentDetails": { "type": "object", "properties": {
+                        "duration": { "type": "string", "x-ms-summary": "Duration (ISO 8601)" }
+                      } },
+                      "statistics": { "type": "object", "properties": {
+                        "viewCount": { "type": "string", "x-ms-summary": "Views" },
+                        "likeCount": { "type": "string", "x-ms-summary": "Likes" },
+                        "commentCount": { "type": "string", "x-ms-summary": "Comments" }
+                      } },
+                      "liveStreamingDetails": { "type": "object", "x-ms-summary": "Live details", "properties": {
+                        "actualStartTime": { "type": "string", "x-ms-summary": "Live start time" }
+                      } }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
